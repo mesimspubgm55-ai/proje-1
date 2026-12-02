@@ -1,0 +1,143 @@
+# from fastapi import FastAPI
+
+# app = FastAPI(docs_url="/docs")
+
+# @app.get("/appointments")
+# def get_appointments():
+#     return {
+#         "name" : "Huseyn",
+#         "surname" : "Hemidov",
+#         "age" : "22"
+#     }
+
+# Validation
+
+# from pydantic import BaseModel, Field
+# from typing import Optional
+# from fastapi import Query
+
+# class Patient:
+#     id: int
+#     name: str
+#     surname: str
+#     age: int
+#     phone: int
+#     password: str
+
+# class CreatePatientRequest(BaseModel):
+#     name: str = Field(min_length=3, max_length=100)
+#     surname: str = Field(min_length=3, max_length=100)
+#     age: int = Field(ge=0, le=200)
+#     password: str = Field(min_length=8, max_length=100)
+#     phone: Optional[int] = None
+
+# class CreatePatientResponse(BaseModel):
+#     name: str = Field(min_length=3, max_length=100)
+#     surname: str = Field(min_length=3, max_length=100)
+#     age: int = Field(ge=0, le=200)
+#     phone: Optional[int] = None
+
+
+# @app.post("/patient")
+# def get_appointments(patient: CreatePatientRequest): # Request body ilə məlumat getdi
+#     return patient
+
+# @app.get("/patients/{patient_id}")
+# def get_patient_by_id(patient_id: int): # Path parameter
+#     return {
+#         "patient_id" : patient_id
+#     }
+
+# @app.get("/patients")
+# def get_all_patients(
+#     page: int = Query(default=1, ge=1),
+#     limit: int = Query(default=10, ge=1, le=50)):
+#     return {
+#         "page" : page,
+#         "limit" : limit,
+#         "data" : "patients"
+#     }
+
+
+#############################################################
+    # Hospital Appointment API
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+app = FastAPI(docs_url="/docs")
+
+class PatientCreate(BaseModel):
+    name: str = Field(min_length=3, max_length=100)
+    surname: str = Field(min_length=3, max_length=100)
+    email: str
+    phone: str | None = None
+
+class PatientResponse(BaseModel):
+    id: int
+    name: str
+    surname: str
+    email: str
+    phone: str | None = None
+
+class DoctorCreate(BaseModel):
+    name: str = Field(min_length=3, max_length=100)
+    surname: str = Field(min_length=3, max_length=100)
+    spec: str = Field(max_length=200)
+
+class DoctorResponse(BaseModel):
+    id: int
+    name: str
+    surname: str
+    spec: str
+
+class AppointmentCreate(BaseModel):
+    patient_id: int
+    doctor_id: int
+    date: str
+    reason: str = Field(min_length=5, max_length=500)
+
+class AppointmentResponse(BaseModel):
+    id: int
+    patient_id: int
+    doctor_id: int
+    date: str
+    reason: str
+
+patients = []
+doctors = []
+appointments = []
+
+# Endpoints
+
+# Create Patient
+# Get Patient by id
+
+@app.get("patients/{id}")
+def get_patient_by_id(id: int):
+    for patient in patients:
+        if patient[id] == id:
+            return patient
+    return HTTPException(status_code=404, detail=f"Patient {id} not found.")
+
+# Get All Patients
+
+@app.get("patients")
+def get_all_patients():
+    return patients
+
+# Update Patient by id
+# Delete Patient by id
+
+# Create Doctor
+# Get Doctor by id
+# Get All Doctors
+# Update Doctor by id
+# Delete Doctor by id
+
+# Create Appointment
+# Get Appointment by patient_id
+# Get Appointment by doctor_id
+# Get All Appointments
+# Update Appointment by id
+# Delete Appointment by id
